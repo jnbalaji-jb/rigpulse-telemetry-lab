@@ -17,13 +17,20 @@
       <a class="side-link" href="#signal-section"><span>⋈</span> Signal explorer</a>
       <a class="side-link" href="#alerts-section"><span>⌹</span> Anomaly findings</a>
       <div class="side-section">CURRENT RELEASE</div>
-      <div class="release"><strong>v0.3.0</strong><span>Local demonstration</span><p>M1 Isolation Forest, M2 streaming checkpoints, and M3 incident correlation active.</p></div>
+      <div class="release"><strong>v0.4.0</strong><span>Production hardening</span><p>M1 Isolation Forest, M2 streaming checkpoints, M3 incident correlation, and M4 RBAC/OTel/Postgres.</p></div>
       <div class="side-foot">SYNTHETIC DATA · NOT SAFETY CERTIFIED</div>
     </aside>
     <main class="content">
       <header class="topbar">
         <div class="crumb">Telemetry operations <span>/</span> Overview &amp; Incident Triage</div>
-        <span id="connection" class="connection"><span class="connection-dot"></span> Connecting…</span>
+        <div class="topbar-right">
+          <div class="auth-bar">
+            <span id="role-badge" class="role-badge">ROLE: ADMIN</span>
+            <input id="api-key-input" type="password" placeholder="Optional X-API-Key…" aria-label="API Key" />
+            <button id="apply-key-btn" class="btn-ghost" type="button">Apply key</button>
+          </div>
+          <span id="connection" class="connection"><span class="connection-dot"></span> Connecting…</span>
+        </div>
       </header>
       <div class="page" id="overview">
         <div class="heading">
@@ -59,12 +66,13 @@
           </section>
 
           <section class="panel status-panel">
-            <div class="panel-head"><div><h2>Detection &amp; triage engine</h2><p>Transparent anomaly and incident pipeline</p></div><span class="chip neutral">EXPLAINABLE</span></div>
+            <div class="panel-head"><div><h2>Detection &amp; platform engine</h2><p>Transparent anomaly, triage &amp; observability stack</p></div><span class="chip neutral">EXPLAINABLE</span></div>
             <div class="engine-item"><span class="engine-icon">△</span><div><strong>Operating limits</strong><small>Illustrative rule thresholds by metric</small></div><span class="pill ok">ACTIVE</span></div>
             <div class="engine-item"><span class="engine-icon">⌹</span><div><strong>Rolling robust Z</strong><small>Prior-only median and MAD baseline</small></div><span class="pill ok">ACTIVE</span></div>
             <div id="ml-engine-item" class="engine-item"><span class="engine-icon">✺</span><div><strong>Multivariate anomaly ML</strong><small>Isolation Forest on causal sensor windows</small></div><span id="ml-engine-pill" class="pill ok">ACTIVE</span></div>
             <div class="engine-item"><span class="engine-icon">◉</span><div><strong>Streaming connectors</strong><small>MQTT / Kafka with watermarks &amp; checkpoints</small></div><span class="pill ok">ACTIVE</span></div>
             <div class="engine-item"><span class="engine-icon">⚡</span><div><strong>Incident correlation</strong><small>Per-rig alert grouping &amp; lifecycle triage</small></div><span class="pill ok">ACTIVE</span></div>
+            <div class="engine-item"><span class="engine-icon">🛡</span><div><strong>RBAC, Postgres &amp; OTel</strong><small id="platform-meta">Role guards, W3C tracing &amp; Prometheus metrics</small></div><span class="pill ok">ACTIVE</span></div>
             <div class="notice">This lab uses reproducible synthetic telemetry. Alerts and incidents are informational only and must not control industrial equipment.</div>
           </section>
         </div>
@@ -151,7 +159,7 @@
           <div class="table-scroll"><table><thead><tr><th>Timestamp (UTC)</th><th>Rig</th><th>Metric</th><th>Value</th><th>Detector</th><th>Severity</th></tr></thead><tbody id="alerts"><tr><td colspan="6">Loading alerts…</td></tr></tbody></table></div>
         </section>
 
-        <footer>RigPulse v0.3.0 · Python / FastAPI / SQLite · <a href="/docs">API documentation</a> · Educational engineering prototype</footer>
+        <footer>RigPulse v0.4.0 · Python / FastAPI / SQLite &amp; PostgreSQL · <a href="/docs">API docs</a> · <a href="/metrics">Prometheus metrics</a></footer>
       </div>
     </main>
   </div>

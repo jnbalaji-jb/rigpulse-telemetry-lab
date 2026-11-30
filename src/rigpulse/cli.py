@@ -1,4 +1,4 @@
-"""CLI commands are deterministic and operate on user-controlled local paths."""
+"""CLI commands are deterministic and operate on user-controlled local or DSN targets."""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from rigpulse.backtest import run_experiment_comparison
+from rigpulse.db import DatabaseBackend
 from rigpulse.detection import detect
 from rigpulse.drift import drift_report
 from rigpulse.evaluation import evaluate
@@ -20,6 +21,7 @@ from rigpulse.incidents import (
 )
 from rigpulse.ingest import ingest_csv
 from rigpulse.ml import ModelConfig, train_model
+from rigpulse.security import create_api_key, list_api_keys, revoke_api_key
 from rigpulse.simulate import generate
 from rigpulse.storage import summary
 
@@ -87,10 +89,11 @@ def parser() -> argparse.ArgumentParser:
     a.add_argument("--rigs", type=int, default=4)
     a.add_argument("--hours", type=int, default=240)
     a.add_argument("--seed", type=int, default=42)
-    a = sub.add_parser("serve", help="start local development dashboard + read API")
+    a = sub.add_parser("serve", help="start dashboard + RBAC/OTel API server")
     a.add_argument("--db", default="rigpulse.db")
     a.add_argument("--host", default="127.0.0.1")
     a.add_argument("--port", type=int, default=8000)
+    a.add_argument("--enforce-auth", action="store_true", help="require API keys for all API routes")
 
     inc = sub.add_parser("incidents", help="correlate alerts into incidents and manage lifecycle")
     inc_sub = inc.add_subparsers(dest="incident_command", required=True)
@@ -128,6 +131,30 @@ def parser() -> argparse.ArgumentParser:
 
     inc_sum = inc_sub.add_parser("summary", help="summarize incident counts by status")
     inc_sum.add_argument("--db", default="rigpulse.db")
+
+    auth = sub.add_parser("auth", help="manage RBAC API keys (viewer, operator, admin)")
+    auth_sub = auth.add_subparsers(dest="auth_command", required=True)
+
+    auth_create = auth_sub.add_parser("create-key", help="create a new hashed RBAC API key")
+    auth_create.add_argument("--name", required=True)
+    auth_create.add_argument("--role", default="operator", choices=["viewer", "operator", "admin"])
+    auth_create.add_argument("--db", default="rigpulse.db")
+
+    auth_list = auth_sub.add_parser("list-keys", help="list stored API key metadata")
+    auth_list.add_argument("--db", default="rigpulse.db")
+
+    auth_rev = auth_sub.add_parser("revoke-key", help="revoke an existing API key by ID")
+    auth_rev.add_argument("key_id")
+    auth_rev.add_argument("--db", default="rigpulse.db")
+
+    db_cmd = sub.add_parser("db", help="inspect or initialize SQLite or PostgreSQL backend")
+    db_sub = db_cmd.add_subparsers(dest="db_command", required=True)
+
+    db_init = db_sub.add_parser("init", help="initialize schemas on SQLite path or PostgreSQL DSN")
+    db_init.add_argument("--target", default=None)
+
+    db_stat = db_sub.add_parser("status", help="check backend connection and table readiness")
+    db_stat.add_argument("--target", default=None)
 
     return p
 
@@ -190,8 +217,14 @@ def main(argv: list[str] | None = None) -> int:
 
         from rigpulse.api import create_app
 
-        print(f"Serving local dashboard at http://{args.host}:{args.port}")
-        uvicorn.run(create_app(args.db), host=args.host, port=args.port, log_level="info")
+        auth_flag = True if args.enforce_auth else None
+        print(f"Serving RigPulse v0.4.0 at http://{args.host}:{args.port}")
+        uvicorn.run(
+            create_app(args.db, auth_enabled=auth_flag),
+            host=args.host,
+            port=args.port,
+            log_level="info",
+        )
     elif command == "incidents":
         sub_cmd = args.incident_command
         if sub_cmd == "correlate":
@@ -217,6 +250,20 @@ def main(argv: list[str] | None = None) -> int:
             emit(add_incident_note(args.db, args.incident_id, args.note, author=args.actor))
         elif sub_cmd == "summary":
             emit(fetch_incident_summary(args.db))
+    elif command == "auth":
+        sub_cmd = args.auth_command
+        if sub_cmd == "create-key":
+            emit(create_api_key(args.db, name=args.name, role=args.role))
+        elif sub_cmd == "list-keys":
+            emit({"items": list_api_keys(args.db)})
+        elif sub_cmd == "revoke-key":
+            emit(revoke_api_key(args.db, args.key_id))
+    elif command == "db":
+        backend = DatabaseBackend(args.target)
+        if args.db_command == "init":
+            emit(backend.initialize_schemas())
+        elif args.db_command == "status":
+            emit(backend.health_check())
     return 0
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import csv
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from rigpulse.models import METRICS
@@ -19,7 +19,7 @@ def generate(out_dir: str | Path, rigs: int = 4, hours: int = 240,
     rng = random.Random(seed)
     telemetry = output / "telemetry.csv"
     truth = output / "synthetic_ground_truth.csv"
-    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    start = datetime(2026, 1, 1, tzinfo=UTC)
     base = {"temperature_c": 67.0, "pressure_bar": 179.0,
             "vibration_mm_s": 2.1, "flow_m3_h": 335.0}
     noise = {"temperature_c": 0.95, "pressure_bar": 2.7,

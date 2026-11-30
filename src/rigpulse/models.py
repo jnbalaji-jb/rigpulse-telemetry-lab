@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 RIG_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 METRICS = ("temperature_c", "pressure_bar", "vibration_mm_s", "flow_m3_h")
@@ -18,7 +18,7 @@ def normalize_timestamp(raw: str) -> str:
         raise ValueError(f"invalid ISO-8601 timestamp: {raw!r}") from exc
     if dt.tzinfo is None:
         raise ValueError("timestamp must include a timezone (e.g. +00:00 or Z)")
-    return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return dt.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,7 +29,7 @@ class Reading:
     value: float
 
     @classmethod
-    def parse(cls, source: dict[str, str]) -> "Reading":
+    def parse(cls, source: dict[str, str]) -> Reading:
         rig_id = str(source.get("rig_id", "")).strip()
         metric = str(source.get("metric", "")).strip()
         if not RIG_ID_RE.fullmatch(rig_id):

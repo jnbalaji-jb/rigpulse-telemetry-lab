@@ -5,11 +5,12 @@ import csv
 import json
 import time
 from collections import defaultdict, deque
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import timedelta
 from pathlib import Path
 from statistics import median
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from sklearn.metrics import average_precision_score
 

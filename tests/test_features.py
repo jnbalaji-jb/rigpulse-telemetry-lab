@@ -1,6 +1,6 @@
 """Issue #1, session 1: deterministic, causal alignment and feature export."""
 import csv
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,7 +12,7 @@ from rigpulse.simulate import generate
 
 
 def r(hour, metric, value, rig="RIG-001", minute=0):
-    dt = datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(hours=hour, minutes=minute)
+    dt = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(hours=hour, minutes=minute)
     return {"observed_at": dt.isoformat(), "rig_id": rig, "metric": metric, "value": value}
 
 
