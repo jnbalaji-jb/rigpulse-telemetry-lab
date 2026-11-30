@@ -5,18 +5,18 @@
 [![Python CI](https://github.com/jnbalaji-jb/rigpulse-telemetry-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/jnbalaji-jb/rigpulse-telemetry-lab/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![FastAPI](https://img.shields.io/badge/API-FastAPI-009688)
-![Release](https://img.shields.io/badge/status-v0.2.0%20M1%20%26%20M2%20complete%20%7C%20M3%20active-brightgreen)
+![Release](https://img.shields.io/badge/status-v0.4.0%20all%20milestones%20complete-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Project status: `v0.2.0` (Milestones M1 & M2 complete; Milestone M3 in progress).** A runnable telemetry reliability lab with univariate baselines, causal multivariate Isolation Forest anomaly detection (M1), event-time streaming ingestion with watermarks and checkpoints (M2), and alert correlation/incident lifecycle management (M3). Uses synthetic data and illustrative operating limits only. It is **not an industrial safety or control system**. Production-grade authentication, RBAC, and multi-tenant deployment (M4) remain planned future work.
+> **Project status: `v0.4.0` (Milestones M1, M2, M3 & M4 complete).** A runnable telemetry reliability lab with univariate baselines, causal multivariate Isolation Forest anomaly detection (M1), event-time streaming ingestion with watermarks and checkpoints (M2), alert correlation and incident lifecycle triage with a dashboard UI (M3), and RBAC authentication, PostgreSQL backend support, OpenTelemetry tracing, and Docker Compose deployment (M4). Uses synthetic data and illustrative operating limits only. It is **not an industrial safety or control system**.
 
-![RigPulse browser dashboard preview on synthetic telemetry](docs/assets/dashboard-preview.png)
+![RigPulse browser dashboard walkthrough on synthetic telemetry](docs/assets/dashboard-preview.gif)
 
 ## The problem
 
-Oilfield and other industrial equipment emits temperature, pressure, vibration, and flow readings. Anomalies can be subtle, context-dependent, and difficult to troubleshoot. This project explores a modular monitoring platform with **interpretable detectors, leak-free multivariate ML, reproducible experiments, resilient streaming ingestion, and structured incident workflows**.
+Oilfield and other industrial equipment emits temperature, pressure, vibration, and flow readings. Anomalies can be subtle, context-dependent, and difficult to troubleshoot. This project explores a modular monitoring platform with **interpretable detectors, leak-free multivariate ML, reproducible experiments, resilient streaming ingestion, structured incident workflows, and production-ready RBAC and observability**.
 
-Unlike a single notebook, RigPulse is an installable Python package with a CLI, REST API, SQLite persistence, a browser UI, automated tests, CI, and a maintained engineering backlog.
+Unlike a single notebook, RigPulse is an installable Python package with a CLI, REST API, SQLite/PostgreSQL persistence, a browser UI, automated tests, CI, and container deployment configs.
 
 ## What works today
 
@@ -31,12 +31,12 @@ Unlike a single notebook, RigPulse is an installable Python package with a CLI, 
 | Multivariate anomaly ML (M1) | ✅ Implemented | Leak-free Isolation Forest, temporal & LORO backtesting (`rigpulse train` / `rigpulse compare`) |
 | Distribution drift report | ✅ Implemented | Quantile-bin PSI early vs late comparison |
 | Offline quantitative evaluation | ✅ Implemented | Precision, recall, F1, PR-AUC, false alerts/rig-day on synthetic events |
-| Interactive telemetry dashboard | ✅ Implemented | Responsive vanilla JS + inline SVG |
+| Interactive telemetry dashboard | ✅ Implemented | Responsive vanilla JS + inline SVG + Incident triage & RBAC role bar |
 | REST API and documentation | ✅ Implemented | FastAPI and `/docs` |
 | Automated tests and GitHub CI | ✅ Implemented | pytest / Python 3.11 and 3.12 |
 | Event-time streaming & checkpoints (M2) | ✅ Implemented | Typed `StreamEnvelope`, mock MQTT/Kafka connectors, `BoundedEventQueue`, watermarks, SQLite checkpoints (`src/rigpulse/streaming.py`) |
-| Alert correlation & incident workflows (M3) | ✅ Implemented | Per-rig alert grouping, lifecycle states (`open`, `acknowledged`, `investigating`, `resolved`), analyst notes, API & CLI (`src/rigpulse/incidents.py`) |
-| RBAC, Postgres, telemetry / deployment | 🟡 Planned | Milestone M4 |
+| Alert correlation & incident workflows (M3) | ✅ Implemented | Per-rig alert grouping, lifecycle states (`open`, `acknowledged`, `investigating`, `resolved`), analyst notes, API, CLI & dashboard UI (`src/rigpulse/incidents.py`) |
+| RBAC, Postgres, telemetry / deployment (M4) | ✅ Implemented | Hashed API key RBAC (`src/rigpulse/security.py`), SQLite/PostgreSQL backend (`src/rigpulse/db.py`), W3C OpenTelemetry & `/metrics` (`src/rigpulse/telemetry.py`), `Dockerfile` & `compose.yaml` |
 
 ## Quick start (Windows PowerShell, macOS or Linux)
 

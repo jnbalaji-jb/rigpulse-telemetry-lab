@@ -11,10 +11,10 @@ from __future__ import annotations
 import csv
 import math
 from collections import defaultdict, deque
-from datetime import datetime, timedelta, timezone
+from collections.abc import Iterable, Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from statistics import median, pstdev
-from typing import Iterable, Mapping
 
 from rigpulse.models import METRICS, normalize_timestamp
 from rigpulse.storage import ordered_readings
@@ -34,7 +34,7 @@ def _bucket_start(timestamp: datetime, minutes: int) -> datetime:
 
 
 def _iso(timestamp: datetime) -> str:
-    return timestamp.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return timestamp.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def align_series(

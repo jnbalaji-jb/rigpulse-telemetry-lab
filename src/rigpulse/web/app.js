@@ -1,7 +1,14 @@
 const $ = (s) => document.querySelector(s);
 
+const getStoredApiKey = () => sessionStorage.getItem('rigpulse_api_key') || '';
+
 const endpoint = async (path, options = {}) => {
-  const response = await fetch(path, options);
+  const headers = new Headers(options.headers || {});
+  const apiKey = getStoredApiKey();
+  if (apiKey) {
+    headers.set('X-API-Key', apiKey);
+  }
+  const response = await fetch(path, { ...options, headers });
   if (!response.ok) {
     let detail = `${response.status} on ${path}`;
     try {
@@ -260,11 +267,26 @@ async function loadIncidents() {
 
 async function refresh() {
   try {
-    const [summary, rigs, alerts] = await Promise.all([
+    const [whoami, backendInfo, summary, rigs, alerts] = await Promise.all([
+      endpoint('/api/v1/auth/whoami'),
+      endpoint('/api/v1/system/backend'),
       endpoint('/api/v1/summary'),
       endpoint('/api/v1/rigs'),
       endpoint('/api/v1/alerts?limit=25'),
     ]);
+
+    const roleName = (whoami.principal?.role || 'admin').toUpperCase();
+    const roleBadge = $('#role-badge');
+    if (roleBadge) {
+      roleBadge.textContent = `ROLE: ${roleName}`;
+      roleBadge.className = `role-badge ${whoami.principal?.role || 'admin'}`;
+    }
+
+    const platformMeta = $('#platform-meta');
+    if (platformMeta && backendInfo) {
+      platformMeta.textContent = `Backend: ${backendInfo.dialect.toUpperCase()} · Role: ${roleName} · W3C OTel active`;
+    }
+
     $('#rigs').textContent = compact(summary.rigs);
     $('#readings').textContent = compact(summary.readings);
     $('#flagged').textContent = compact(summary.flagged_readings);
@@ -294,10 +316,10 @@ async function refresh() {
     }
 
     $('#connection').classList.add('connected');
-    $('#connection').innerHTML = '<span class="connection-dot"></span> Local API connected';
+    $('#connection').innerHTML = `<span class="connection-dot"></span> Connected (${escapeHTML(backendInfo.dialect)})`;
   } catch (e) {
     $('#connection').classList.remove('connected');
-    $('#connection').textContent = 'API unavailable';
+    $('#connection').textContent = `Auth / API error: ${e.message}`;
     $('#alerts').innerHTML = `<tr><td colspan="6">Unable to load data: ${escapeHTML(e.message)}</td></tr>`;
   }
 }
@@ -319,6 +341,17 @@ document.querySelectorAll('.side-link').forEach((link) => {
     document.querySelectorAll('.side-link').forEach((el) => el.classList.remove('active'));
     link.classList.add('active');
   });
+});
+
+$('#api-key-input').value = getStoredApiKey();
+$('#apply-key-btn').addEventListener('click', () => {
+  const val = $('#api-key-input').value.trim();
+  if (val) {
+    sessionStorage.setItem('rigpulse_api_key', val);
+  } else {
+    sessionStorage.removeItem('rigpulse_api_key');
+  }
+  refresh();
 });
 
 $('#refresh').addEventListener('click', refresh);

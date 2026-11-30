@@ -8,10 +8,11 @@ from __future__ import annotations
 import hashlib
 import json
 import pickle
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Any, Protocol
 
 import numpy as np
 from sklearn.ensemble import IsolationForest
@@ -77,7 +78,7 @@ class IsolationForestDetector:
         cls,
         feature_rows: Sequence[Mapping[str, Any]],
         config: ModelConfig | None = None,
-    ) -> "IsolationForestDetector":
+    ) -> IsolationForestDetector:
         cfg = config or ModelConfig()
         if len(feature_rows) < 10:
             raise ValueError("require at least 10 feature rows to fit IsolationForestDetector")
@@ -121,7 +122,7 @@ class IsolationForestDetector:
             threshold=threshold,
             critical_threshold=critical_threshold,
             estimator=iso,
-            trained_at_utc=datetime.now(timezone.utc)
+            trained_at_utc=datetime.now(UTC)
             .isoformat(timespec="seconds")
             .replace("+00:00", "Z"),
             training_rows=len(feature_rows),
@@ -193,7 +194,7 @@ class IsolationForestDetector:
         }
 
     @classmethod
-    def load(cls, path: str | Path) -> "IsolationForestDetector":
+    def load(cls, path: str | Path) -> IsolationForestDetector:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if payload.get("schema_version") != MODEL_SCHEMA_VERSION:
             raise ValueError(

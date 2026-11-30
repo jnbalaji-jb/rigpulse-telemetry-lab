@@ -1,7 +1,34 @@
 services:
-  dashboard:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rigpulse
+      POSTGRES_PASSWORD: rigpulse_dev_password
+      POSTGRES_DB: rigpulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - rigpulse_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rigpulse -d rigpulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rigpulse:
     build: .
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
+    environment:
+      RIGPULSE_DATABASE_URL: sqlite:////data/rigpulse.db
+      RIGPULSE_AUTH_ENABLED: "false"
+      RIGPULSE_OTEL_SERVICE_NAME: rigpulse-api
     volumes:
-      - ./data:/app/data
+      - rigpulse_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  rigpulse_data:
+  rigpulse_pgdata:

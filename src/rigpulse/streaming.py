@@ -6,7 +6,7 @@ import threading
 import time
 from collections import deque
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from statistics import median
 from typing import Any, Protocol
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS stream_checkpoints (
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def _parse_utc(raw: str) -> datetime:
@@ -40,7 +40,7 @@ def _parse_utc(raw: str) -> datetime:
 
 
 def _format_utc(dt: datetime) -> str:
-    return dt.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    return dt.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
 def ensure_stream_schema(db: str | Path) -> None:
@@ -336,7 +336,7 @@ class IncrementalStreamDetector:
         cls,
         db: str | Path,
         stream_id: str = "default-stream",
-    ) -> "IncrementalStreamDetector":
+    ) -> IncrementalStreamDetector:
         """Restore detector state from SQLite checkpoint, or initialize a clean detector."""
         ensure_stream_schema(db)
         with connect(db) as conn:
